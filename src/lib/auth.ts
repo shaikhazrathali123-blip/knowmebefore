@@ -12,7 +12,12 @@ const COOKIE = "kmf_session";
 const DAYS = 30;
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export const appUrl = () => (process.env.APP_URL || "http://localhost:3200").replace(/\/$/, "");
+/** Where the app is opened. On Vercel, an APP_URL that is empty or still says localhost is replaced by the site's real address. */
+export function appUrl() {
+  const set = (process.env.APP_URL ?? "").trim().replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return vercel && (!set || URL.parse(set)?.hostname === "localhost") ? `https://${vercel}` : set || "http://localhost:3200";
+}
 export const googleReady = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 /** Test accounts need no password, so they exist only in `npm run dev`, never in a real build. */
 export const testLoginOn = () => process.env.NODE_ENV === "development";

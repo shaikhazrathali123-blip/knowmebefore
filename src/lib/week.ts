@@ -5,7 +5,8 @@ const OPEN_DAYS = 2; // counted from Thursday
 
 // 1 January 1970 was a Thursday, so counting days in sevens starts every week on Thursday.
 const dayNumber = (at: number) => Math.floor((at + INDIA) / DAY);
-const weekDay = (at: number) => dayNumber(at) % 7; // 0 is Thursday, 3 is Sunday
+/** 0 is Thursday, 3 is Sunday. */
+export const weekDay = (at = Date.now()) => dayNumber(at) % 7;
 const weekStart = (at: number) => (dayNumber(at) - weekDay(at)) * DAY - INDIA;
 
 export const isOpenAt = (at = Date.now()) => weekDay(at) < OPEN_DAYS;

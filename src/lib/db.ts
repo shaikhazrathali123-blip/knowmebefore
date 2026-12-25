@@ -73,10 +73,12 @@ export type Limit = { _id: string; n: number; until: Date };
 /** "push": our notification keys. "night": the last night whose notification went out. */
 export type Setting = { _id: "push" | "night"; publicKey?: string; privateKey?: string; sent?: string };
 
+export const NO_DATABASE = "MONGODB_URI is not set on this server";
 const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27018";
 const cached = globalThis as unknown as { _db?: Promise<Db> };
 
 async function open() {
+  if (process.env.VERCEL && !process.env.MONGODB_URI) throw new Error(NO_DATABASE); // there is no database on that computer
   const connect = () => new MongoClient(uri, { serverSelectionTimeoutMS: 10_000 }).connect();
   const client = await connect().catch((e) => {
     // Some phone hotspots garble the lookup that Atlas addresses need, so ask public DNS servers instead.

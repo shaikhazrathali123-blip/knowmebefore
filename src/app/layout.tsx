@@ -6,7 +6,7 @@ const latin = Urbanist({ subsets: ["latin", "latin-ext"], variable: "--latin" })
 // Urbanist has no Hindi letters, so names and answers in Hindi use Mukta.
 const hindi = Mukta({ weight: ["500", "700"], subsets: ["devanagari"], variable: "--hindi", preload: false });
 
-export const metadata: Metadata = { title: "Know Me First", description: "A dating app where people meet your interests before your face." };
+export const metadata: Metadata = { title: "Know Me First: meet on Thursday, date by Sunday", description: "A dating app with no photos on the cards. Swipe on what people say, talk for two days, then meet for real. Open every Thursday and Friday." };
 export const viewport: Viewport = { themeColor: "#FFF8EC", colorScheme: "light", interactiveWidget: "resizes-content" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
