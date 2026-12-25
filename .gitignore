@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.data/
+public/mediapipe/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.claude/settings.local.json
+*.log
