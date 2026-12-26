@@ -2,12 +2,12 @@ import { MongoServerError, ObjectId, type Filter, type WithId } from "mongodb";
 import { Problem } from "./api";
 import { testLoginOn } from "./auth";
 import { questionById } from "./content";
-import { answers, blocks, files, matches, messages, nightAnswers, reveals, users, type ChatMessage, type Match, type User } from "./db";
+import { answers, blocks, files, matches, messages, reveals, users, type ChatMessage, type Match, type User } from "./db";
 import { today } from "./age";
 import { dropFiles, saveFile } from "./files";
 import { giveBack, useOne } from "./limits";
 import { tell, type Message } from "./live";
-import { nightOf } from "./night-time";
+import { newestCards } from "./night";
 import { blockedWith, pair, toPeople, type Person } from "./people";
 import { planOf, type Plan } from "./plan";
 import { notify } from "./push";
@@ -87,7 +87,8 @@ export async function sendMessage(from: ObjectId, id: ObjectId | null, { text, k
   if ((await col.countDocuments({ from, at: { $gt: new Date(+at - 60_000) } }, { limit: A_MINUTE })) >= A_MINUTE) throw new Problem("That is a lot of messages. Wait a minute and try again.", 429);
   const sender = (await (await users()).findOne({ _id: from }))!;
   await useOne(sender, "message");
-  const answer = questionId && questionById.has(questionId) ? await (await answers()).findOne({ userId: other, questionId }) : null;
+  const daily = questionId ? (await newestCards([other])).get(String(other)) : undefined; // older cards are private
+  const answer = daily && daily.id === questionId ? daily : questionId && questionById.has(questionId) ? await (await answers()).findOne({ userId: other, questionId }) : null;
   const file = voice && (await saveFile({ chat: match._id, owner: from, kind: "voice", type: voice.type }, voice.data));
   const message: WithId<ChatMessage> = { _id: new ObjectId(), chat: match._id, from, text, key, at, ...(file ? { voice: { file, seconds: voice.seconds } } : {}), ...(answer ? { about: answer.text } : {}) };
   try {
@@ -141,8 +142,7 @@ export async function block(by: ObjectId, who: ObjectId) {
 /** What is kept with a report: the last messages and voice notes, and the reported person's photo if it was open. */
 export async function proof(by: ObjectId, who: ObjectId) {
   const person = (await toPeople(await (await users()).find({ _id: who }).toArray()))[0];
-  const night = await (await nightAnswers()).findOne({ userId: who, night: nightOf() });
-  const about = { name: person?.name, said: [...(person?.quotes ?? []).map(({ question, text }) => ({ question, text })), ...(night ? [{ question: "The question tonight", text: night.text }] : [])] };
+  const about = { name: person?.name, said: [...(person?.daily ? [person.daily] : []), ...(person?.quotes ?? [])].map(({ question, text }) => ({ question, text })) };
   const match = await (await matches()).findOne({ people: pair(by, who) });
   if (!match) return { ...about, chat: [] };
   if (match.date) about.said.push({ question: match.date.agreed ? "The date they agreed on" : "A date that was suggested", text: `${match.date.day} ${match.date.time}, ${match.date.place}` });

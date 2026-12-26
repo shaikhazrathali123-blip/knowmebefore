@@ -1,23 +1,25 @@
-import { IconMoon } from "@tabler/icons-react";
+import { IconMessageCircleQuestion } from "@tabler/icons-react";
 import { Nav } from "@/components/nav";
 import { NightForm, NightList } from "@/components/night";
-import { openPage } from "@/lib/auth";
+import { pageUser, siteOpen } from "@/lib/auth";
 import { myNight, NIGHT_MAX, othersTonight, questionNow } from "@/lib/night";
-import { nightNumber, nightOf } from "@/lib/night-time";
-import { isOpenAt } from "@/lib/week";
+import { nightOf } from "@/lib/night-time";
 
+/** The daily question. Answering works every day; other people's answers are shown on the open days, when they can be liked. */
 export default async function Page() {
-  const u = await openPage();
-  const mine = await myNight(u._id);
-  const others = mine ? await othersTonight(u) : [];
+  const u = await pageUser("/discover");
+  const [mine, open] = await Promise.all([myNight(u._id), siteOpen()]);
+  const others = mine && open ? await othersTonight(u) : [];
   return (
     <main className="page tabbed">
-      <p className="night-top"><IconMoon size={20} aria-hidden="true" />The 9 pm question</p>
-      <h1>{questionNow()}</h1>
-      {!mine && <p className="lead">Everyone gets the same question. Answer it to see what people you may like said.</p>}
-      <NightForm key={nightOf()} night={nightOf()} start={mine?.text} max={NIGHT_MAX} />
-      {mine && (others.length ? <NightList list={others} /> : <p className="lead">Nobody else has answered yet. Look again later tonight.</p>)}
-      <p className="hint">The next question comes {isOpenAt((nightNumber() + 1) * 864e5 + 15.5 * 3600_000) ? "at 9 pm" : "on Thursday at 9 pm"}.</p>
+      <p className="night-top"><IconMessageCircleQuestion size={20} aria-hidden="true" />One question every day</p>
+      <h1>{mine ? "Your card for today" : "Today's question"}</h1>
+      {!mine && <p className="lead">Your answer goes on the red part of your card, where people you may like can see it.{open && " Then you see what they said."}</p>}
+      <NightForm key={nightOf()} night={nightOf()} question={questionNow()} start={mine?.text} max={NIGHT_MAX} />
+      {mine && <p className="hint">It is now on your card, and kept in Me. The next question comes at 9 pm.</p>}
+      {mine && (!open ? <p className="lead">See what others said when we open on Thursday.</p>
+        : others.length ? <><h2 className="part">What others said</h2><NightList list={others} /></> : <p className="lead">Nobody else has answered yet. Look again later.</p>)}
+      {!mine && <p className="hint">You can answer this one until 9 pm. Then the next question comes.</p>}
       <Nav user={u} />
     </main>
   );

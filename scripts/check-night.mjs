@@ -64,7 +64,15 @@ ok("numbers, long texts and old questions are refused", r.map((x) => x.status).j
 await asha.call("/api/tonight", { text: "Take a slow train", night });
 r = await asha.page("/tonight"); ok("after answering you see people you may like, and only them", r.text.includes("Sleep under a fan") && !r.text.includes("Sam said this"));
 await asha.call("/api/tonight", { text: "Take a slow boat", night });
-ok("one answer a night, which you can change", (await db.collection("nightAnswers").countDocuments({ userId: new ObjectId(ashaId) })) === 1 && (await ravi.page("/tonight")).text.includes("slow boat"));
+ok("one answer a day, which you can change", (await db.collection("nightAnswers").countDocuments({ userId: new ObjectId(ashaId) })) === 1 && (await ravi.page("/tonight")).text.includes("slow boat"));
+
+const nights = db.collection("nightAnswers"), asked = (await nights.findOne({ userId: new ObjectId(ashaId), night })).question;
+const card = async () => (await ravi.find("Asha")).daily;
+r = await card(); ok("today's question and answer are on the card others see", asked && r?.question === asked && r.text === "Take a slow boat", r);
+await nights.insertMany([1, 2, 3, 4, 5].map((n) => ({ userId: new ObjectId(ashaId), night: nightOf(Date.now() - n * 864e5), question: `Old question ${n}`, text: `Old answer ${n}`, at: new Date(Date.now() - n * 864e5) })));
+r = await card(); ok("others see only the newest card", r?.text === "Take a slow boat" && !JSON.stringify(await ravi.call("/api/discover", {})).includes("Old answer"), r);
+r = await Promise.all([asha.page("/card"), asha.page("/cards"), ravi.page("/cards")]);
+ok("my profile keeps every card I answered, for me only", r[0].text.includes("Old answer 3") && !r[0].text.includes("Old answer 4") && ["Take a slow boat", "Old question 5", "Old answer 5"].every((t) => r[1].text.includes(t)) && !r[2].text.includes("Old answer"), r.map((x) => x.status));
 
 for (const bad of ["https://evil.example/x", "http://127.0.0.1.evil.example/x", "https://fcm.googleapis.com.evil.example/x", "https://user@fcm.googleapis.com/x", "http://localhost:3200/api/me"]) { r = await asha.call("/api/push", { ...sub(browser("x"), true, true), endpoint: bad }); ok(`not a push service: ${bad.slice(0, 40)}`, r.status === 400, r); }
 const [ba, br] = [browser("asha"), browser("ravi")];
@@ -98,6 +106,8 @@ await asha.call("/api/report", { who: raviId, reason: "abuse", note: `Rude ${run
 r = await admin.page("/admin"); ok("an admin sees the report, the profile and the messages", r.status === 200 && r.text.includes(`Rude ${run}`) && r.text.includes("A very private sentence") && r.text.includes("Sleep under a fan"), r.status);
 await asha.call("/api/block/undo", { who: raviId });
 ok("before the ban the chat is open", (await asha.call("/api/chat/messages", { chat })).status === 200);
+r = [await ravi.call("/api/chat/send", { chat, text: "About today", key: key(), about: night }), await ravi.call("/api/chat/send", { chat, text: "About before", key: key(), about: nightOf(Date.now() - 864e5) })];
+ok("a chat can reply to the newest card, never to an older one", r[0].message?.about === "Take a slow boat" && r[1].message && !r[1].message.about, r);
 const report = await db.collection("reports").findOne({ note: `Rude ${run}` });
 r = await admin.call("/api/admin/report", { id: String(report._id), action: "ban" }); ok("an admin can ban", r.status === 200, r);
 r = await Promise.all([ravi.page("/discover"), ravi.call("/api/discover", {}), ravi.call("/api/chat/send", { chat, text: "hi", key: key() }), ravi.call("/api/me", { confirm: true }, "DELETE"), ravi.raw("/api/live")]);

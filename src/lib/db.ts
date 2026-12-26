@@ -65,7 +65,8 @@ export type Report = { by: ObjectId; who: ObjectId; reason: string; note: string
   name?: string; said?: { question: string; text: string }[];
   status: "open" | "closed"; action?: "none" | "ban"; closedBy?: ObjectId; closedAt?: Date;
 };
-export type NightAnswer = { night: string; userId: ObjectId; text: string; at: Date };
+/** One answered card. `question` is saved with it, so an old card keeps its words when the list of questions changes. */
+export type NightAnswer = { night: string; userId: ObjectId; question?: string; text: string; at: Date };
 /** One browser that wants notifications. It stops with the sign-in it was made in. */
 export type Push = { userId: ObjectId; session: string; endpoint: string; keys: { p256dh: string; auth: string }; chat: boolean; night: boolean; at: Date };
 /** How many likes or messages someone sent on one day. Removed by itself after two days. */
@@ -102,7 +103,7 @@ async function open() {
     db.collection("messages").createIndex({ from: 1, at: -1 }),
     db.collection("nightAnswers").createIndex({ night: 1, userId: 1 }, { unique: true }),
     db.collection("nightAnswers").createIndex({ night: 1, at: -1 }),
-    db.collection("nightAnswers").createIndex({ userId: 1 }),
+    db.collection("nightAnswers").createIndex({ userId: 1, night: -1 }),
     db.collection("pushes").createIndex({ endpoint: 1 }, { unique: true }),
     db.collection("pushes").createIndex({ userId: 1 }),
     db.collection("pushes").createIndex({ session: 1 }),

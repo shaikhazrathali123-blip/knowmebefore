@@ -1,12 +1,12 @@
 "use client";
-import { IconCalendarHeart, IconCards, IconHeart, IconMoon, IconUser } from "@tabler/icons-react";
+import { IconCalendarHeart, IconCards, IconHeart, IconMessageCircleQuestion, IconUser } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLive } from "./live";
 
-const TABS = [{ href: "/discover", label: "Swipe", Icon: IconCards }, { href: "/tonight", label: "Tonight", Icon: IconMoon }, { href: "/matches", label: "Matches", Icon: IconHeart }, { href: "/card", label: "Me", Icon: IconUser }];
+const TABS = [{ href: "/discover", label: "Swipe", Icon: IconCards }, { href: "/tonight", label: "Question", Icon: IconMessageCircleQuestion }, { href: "/matches", label: "Matches", Icon: IconHeart }, { href: "/card", label: "Me", Icon: IconUser }];
 
-const CLOSED = [{ href: "/closed", label: "Dates", Icon: IconCalendarHeart }, TABS[3]];
+const CLOSED = [{ href: "/closed", label: "Dates", Icon: IconCalendarHeart }, TABS[1], TABS[3]];
 
 export function Tabs({ unread, ask, open }: { unread: number; ask: boolean; open: boolean }) {
   const path = usePathname();

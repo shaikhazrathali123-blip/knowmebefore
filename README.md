@@ -14,7 +14,7 @@ Use **Test account** on the first page: type any name to make a person. The same
 In a chat, tap the row under the name and choose **Open both now** to try voice notes and Reveal without waiting two days.
 To chat between two people, open one test account here and another in a private window.
 They are only in the database on this computer, never in Atlas, and a real build hides them.
-Open **Tonight** for the 9 pm question. A few made-up people have already answered it.
+Open **Question** for the daily question. Your answer goes on the red part of your card, and every answered card is kept in **Me**. A few made-up people have already answered it.
 Name a test account `admin` to open the reports page at http://localhost:3200/admin.
 To try notifications, turn on **The 9 pm question** in **Me** and press **Send me one now**.
 On this computer the app is open every day. Press **See the closed days** on the first page or in **Me** to see what people see from Saturday to Wednesday.
@@ -69,7 +69,8 @@ The scan runs on the person's device. The free version keeps out simple fakes, n
 | `src/lib/week.ts` | The open days: change them here |
 | `src/lib/limits.ts` | Daily limits on likes and messages: change the numbers here |
 | `src/lib/plan.ts` | Date plans |
-| `src/lib/night.ts` | The 9 pm questions: change the list here |
+| `src/lib/night.ts` | The daily questions: change the list here. Also the answered cards |
+| `src/components/answer-card.tsx` | One answered question as a red card |
 | `src/lib/push.ts` | Notifications, and the timer that sends the question |
 | `src/lib/admin.ts` | Who is an admin, reports and bans |
 | `src/lib/people.ts` | Who sees whom, and how matches are made |

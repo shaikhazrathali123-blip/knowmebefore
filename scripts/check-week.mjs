@@ -1,6 +1,7 @@
 // Checks the open days and date plans against the running app, with its own test accounts, and removes them after.
 import { MongoClient, ObjectId } from "mongodb";
 import { closesAt, dateDays, DATE_TIMES, isOpenAt, momentOf, nextOpening, thisWeek } from "../src/lib/week.ts";
+import { nightOf } from "../src/lib/night-time.ts";
 const base = process.env.APP_URL || "http://localhost:3200";
 let failed = 0;
 const ok = (what, pass, got) => { if (!pass) failed++; console.log(`${pass ? "ok  " : "FAIL"} ${what}${pass ? "" : `  got: ${JSON.stringify(got)?.slice(0, 400)}`}`); };
@@ -40,12 +41,14 @@ const day = dateDays().at(-1), plan = { chat, day, time: "17:00", place: "The bi
 let r;
 
 const closed = { closed: true };
-r = await Promise.all(["/api/discover", "/api/swipe", "/api/swipe/undo", "/api/tonight", "/api/chat/messages", "/api/chat/send", "/api/chat/seen", "/api/date"].map((p) => asha.call(p, plan, closed)));
+r = await Promise.all(["/api/discover", "/api/swipe", "/api/swipe/undo", "/api/chat/messages", "/api/chat/send", "/api/chat/seen", "/api/date"].map((p) => asha.call(p, plan, closed)));
 ok("swiping, chat and new dates are closed on the other days", r.every((x) => x.status === 423), r.map((x) => x.status));
 r = await Promise.all(["/api/chat/voice", "/api/reveal"].map((p) => fetch(base + p, { method: "POST", headers: { "content-type": "audio/webm", cookie: "kmf_day=closed" }, body: "x" })));
 ok("files need a signed-in person there too", r.every((x) => x.status === 401), r.map((x) => x.status));
-r = await Promise.all(["/discover", "/tonight", "/matches", `/chat/${chat}`].map((p) => asha.page(p, closed)));
+r = await Promise.all(["/discover", "/matches", `/chat/${chat}`].map((p) => asha.page(p, closed)));
 ok("their pages lead to the closed page", r.every((x) => /\/closed/.test(x.to ?? x.text)), r.map((x) => [x.status, x.to]));
+r = [await asha.call("/api/tonight", { text: "Answered on a closed day", night: nightOf() }, closed), await asha.page("/tonight", closed), await asha.page("/cards", closed)];
+ok("the daily question and my answered cards are open every day", r.every((x) => x.status === 200) && r[1].text.includes("Answered on a closed day") && r[2].text.includes("Answered on a closed day"), r.map((x) => x.status));
 r = await asha.page("/closed", closed); ok("the closed page shows the countdown and matches", r.status === 200 && r.text.includes("We open on Thursday") && r.text.includes("Ravi"), r.status);
 r = await Promise.all([asha.page("/card", closed), asha.page("/start/about", closed), asha.page("/blocked", closed), fetch(base, { headers: { cookie: "kmf_day=closed" } }), asha.call("/api/reveal/undo", { chat }, closed)]);
 ok("sign-up, my card, blocked people and taking a photo back never close", r.every((x) => x.status === 200), r.map((x) => x.status));

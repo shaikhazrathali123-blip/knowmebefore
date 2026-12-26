@@ -137,7 +137,7 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
         <dialog ref={dialog} className="match" aria-labelledby="match" onClose={() => setMatch(null)}>
           <h2 id="match">It's a match!</h2>
           <p>You and {match.name} like each other.</p>
-          {match.quotes[0] && <blockquote>{match.quotes[0].text}</blockquote>}
+          {(match.daily ?? match.quotes[0]) && <blockquote>{(match.daily ?? match.quotes[0]).text}</blockquote>}
           {match.shared.length > 0 && <><p>You both love</p><ul>{match.shared.map((i) => <li key={i}><InterestIcon id={i} plain />{interestById.get(i)!.label}</li>)}</ul></>}
           <Link className="main" href={`/chat/${match.chat}`}>Say hi</Link>
           <button type="button" className="light" onClick={() => dialog.current?.close()}>Keep swiping</button>

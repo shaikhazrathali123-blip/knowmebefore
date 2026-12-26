@@ -114,7 +114,7 @@ export function Chat({ id, person, start, madeUp, testing, closes }: { id: strin
             <section className="openers">
               <h2>What {person.name} said</h2>
               <p className="hint">Tap one to reply to it.</p>
-              {person.quotes.map((q) => <button key={q.id} type="button" disabled={closed} aria-pressed={about?.id === q.id} onClick={() => { setAbout(q); input.current?.focus(); }}><small>{q.question}</small>{q.text}</button>)}
+              {[...(person.daily ? [person.daily] : []), ...person.quotes].map((q) => <button key={q.id} type="button" disabled={closed} aria-pressed={about?.id === q.id} onClick={() => { setAbout(q); input.current?.focus(); }}><small>{q.question}</small>{q.text}</button>)}
               {madeUp && <p className="hint">{person.name} is made up for testing and answers by itself.</p>}
             </section>
           )}

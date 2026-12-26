@@ -5,7 +5,6 @@ import { nightAnswers, pushes, sessions, settings, type Push } from "./db";
 import { here } from "./live";
 import { justStarted, nightOf } from "./night-time";
 import { questionNow } from "./night";
-import { isOpenAt } from "./week";
 
 /** The app's own key pair for notifications. Made once and kept in the database, so there is nothing to set up. */
 async function keys() {
@@ -62,7 +61,7 @@ export const sendNight = async (which: Filter<Push> = {}) => sendAll({ ...which,
 
 /** Runs every half minute. The database lets only one server send each night's question, and only once. */
 export async function nightTick() {
-  if (!justStarted() || !isOpenAt()) return; // only Thursday and Friday
+  if (!justStarted()) return;
   const night = nightOf();
   const col = await settings();
   await col.updateOne({ _id: "night" }, { $setOnInsert: { sent: "" } }, { upsert: true });

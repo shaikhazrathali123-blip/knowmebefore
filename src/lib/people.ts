@@ -7,10 +7,13 @@ import { answers, blocks, matches, swipes, users, type User } from "./db";
 import { Problem } from "./api";
 import { giveBack, useOne } from "./limits";
 import { tell } from "./live";
+import { newestCards, type Daily } from "./night";
 import { notify } from "./push";
 
 /** Everything one person may see about another. Date of birth, email and who they want to meet never leave the server. */
-export type Person = { id: string; name: string; age: number; city: string; interests: InterestId[]; shared: InterestId[]; quotes: { id: string; question: string; text: string }[]; real: boolean };
+export type Person = { id: string; name: string; age: number; city: string; interests: InterestId[]; shared: InterestId[]; quotes: { id: string; question: string; text: string }[];
+  /** Their newest answer to the daily question: the red part of the card. */
+  daily?: Daily; real: boolean };
 
 export const DECK = 20;
 const yearsAgo = (day: string, n: number) => `${Number(day.slice(0, 4)) - n}${day.slice(4)}`;
@@ -30,11 +33,13 @@ export function fits(u: User): Filter<User> {
 }
 
 export async function toPeople(list: WithId<User>[], me?: User): Promise<Person[]> {
-  const said = await (await answers()).find({ userId: { $in: list.map((p) => p._id) } }).sort({ order: 1 }).toArray();
+  const ids = list.map((p) => p._id);
+  const [said, daily] = await Promise.all([(await answers()).find({ userId: { $in: ids } }).sort({ order: 1 }).toArray(), newestCards(ids)]);
   return list.map((p) => {
     const interests = asInterests(p.interests);
     return {
       id: String(p._id), name: p.name!, age: ageOn(p.dob!), city: p.city!, interests, real: Boolean(p.face),
+      daily: daily.get(String(p._id)),
       shared: interests.filter((i) => me?.interests?.includes(i)),
       quotes: said.filter((a) => a.userId.equals(p._id)).map((a) => ({ id: a.questionId, question: questionById.get(a.questionId)?.text ?? "", text: a.text })),
     };

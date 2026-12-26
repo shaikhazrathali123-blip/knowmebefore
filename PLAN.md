@@ -20,7 +20,7 @@ The main risk is that an app without photos can feel empty. The answers on each 
 1. **Sign in** with Google and confirm they are 18 or older.
 2. **Face scan.** Look at the camera, blink, turn the head. They get a "Real person" badge.
 3. **Make a profile.** First name or nickname, age, city, who they want to meet, 5 interests and 3 fun questions.
-4. **Get a card.** Their first answer is large, in a speech bubble that points to their name. Their city, two more answers and five interests are under it. There is no photo and no drawing.
+4. **Get a card.** Their newest answer to the daily question is large, in the red speech bubble that points to their name. Until they answer one, their first profile answer is there. Their city, their profile answers and five interests are under it. There is no photo and no drawing.
 5. **Swipe.** Right to like, left to pass. Interests they share are in cherry red. The last swipe can be taken back.
 6. **Match.** If both like each other, both see the match. A like alone stays secret.
 7. **Chat.** The chat opens with the other person's answers in view, so the first message is never just "hi".
@@ -30,8 +30,8 @@ The main risk is that an app without photos can feel empty. The answers on each 
 ### Open on Thursday and Friday
 
 - Open from Thursday 12 am to Friday midnight, India time. The days are set in `src/lib/week.ts`.
-- On the other days people see a countdown, their matches and their date plans. Swiping, chat and the nightly question are closed.
-- Some things never close: signing up, editing the card, answering or cancelling a date, block, report, taking a photo back and deleting the account.
+- On the other days people see a countdown, their matches and their date plans. Swiping and chat are closed.
+- Some things never close: the daily question, signing up, editing the card, answering or cancelling a date, block, report, taking a photo back and deleting the account.
 - A date can be from today up to Sunday. Both people can cancel it at any time.
 
 ### What unlocks in a chat
@@ -52,12 +52,14 @@ The main risk is that an app without photos can feel empty. The answers on each 
 - Photos are not checked against the face scan yet. The app says so next to the open photo.
 - The app must warn users that the other person could screenshot a photo.
 
-### The nightly question
+### The daily question
 
-One question for everyone at 9 pm on Thursday and Friday, for example "What would you do with a free Monday?". After answering, users see answers from people they may like. This gives them a reason to come back in the evening.
+One question for everyone, every day of the week, for example "What would you do with a free Monday?". It changes at 9 pm. The answer goes on the red part of the person's card. On the open days, users who answered also see answers from people they may like.
+
+- Every answered card is kept in the person's profile (Me). Only they can see the older ones. Others see the newest.
 
 - The question stays until 9 pm the next day. The times are for India.
-- There are 14 questions, asked in order and then again from the start. Add more before launch.
+- There are 28 questions, asked in order and then again from the start. Add more before launch.
 - An answer can be changed. Phone numbers, emails and links are refused.
 - Each answer has a Like button. A like stays secret until both people like each other.
 
@@ -80,7 +82,7 @@ One question for everyone at 9 pm on Thursday and Friday, for example "What woul
 7. Me: my card, edit profile, delete account
 8. Matches and chats
 9. Chat, with unlock progress and Reveal
-10. Nightly question
+10. Daily question, and all my answered cards
 11. Blocked people
 12. Admin: reports and bans
 13. Closed days: countdown, matches and dates
@@ -155,7 +157,7 @@ The best fits come first in the swipe pile. These points are a starting guess, t
 |---|---|
 | `users` | Profile, age, city, preferences, interests, scan passed and date |
 | `answers` | Replies to the profile questions |
-| `nightAnswers` | Replies to the 9 pm question, one a night for each person. The questions are in the code |
+| `nightAnswers` | Answered cards: the daily question and the reply, one a day for each person. The list of questions is in the code |
 | `pushes` | Phones and browsers that want notifications |
 | `limits` | How many likes and messages were sent today, under a scrambled name. Removed after two days |
 | `settings` | The app's notification keys, and the last night the question was sent |

@@ -2,13 +2,13 @@ import { IconMapPin, IconRosetteDiscountCheckFilled } from "@tabler/icons-react"
 import { interestById, type InterestId } from "@/lib/content";
 import { InterestIcon } from "./interest-icon";
 
-export type CardPerson = { name: string; age?: number; city?: string; interests: InterestId[]; shared?: InterestId[]; quotes: { question: string; text: string }[]; real?: boolean };
+export type CardPerson = { name: string; age?: number; city?: string; interests: InterestId[]; shared?: InterestId[]; quotes: { question: string; text: string }[]; daily?: { question: string; text: string }; real?: boolean };
 
-const sizeOf = (text: string) => (text.length <= 44 ? "big" : text.length <= 85 ? "mid" : "small");
+export const sizeOf = (text: string) => (text.length <= 44 ? "big" : text.length <= 85 ? "mid" : "small");
 
-/** One person on one card: their best line in a speech bubble that points to their name, then the rest. */
+/** One person on one card: their newest answer to the daily question (or else their best line) in a speech bubble that points to their name, then the rest. */
 export function PersonCard({ person: p }: { person: CardPerson }) {
-  const [first, ...more] = p.quotes;
+  const [first, ...more] = p.daily ? [p.daily, ...p.quotes] : p.quotes;
   const both = (i: InterestId) => Boolean(p.shared?.includes(i));
   return (
     <article className="person" aria-label={p.age ? `${p.name}, ${p.age}` : p.name}>

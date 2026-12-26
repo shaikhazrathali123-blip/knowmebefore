@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { NightCard } from "@/lib/night";
 import { Safety } from "./safety";
+import { AnswerCard } from "./answer-card";
 import { post } from "./send";
 import { ErrorNote } from "./ui";
 
-export function NightForm({ night, start, max }: { night: string; start?: string; max: number }) {
+/** Today's red card: the question, and the place to answer it. */
+export function NightForm({ night, question, start, max }: { night: string; question: string; start?: string; max: number }) {
   const router = useRouter();
   const [text, setText] = useState(start ?? "");
   const [open, setOpen] = useState(!start);
@@ -21,12 +23,12 @@ export function NightForm({ night, start, max }: { night: string; start?: string
     catch (e) { setError((e as Error).message); }
     setBusy(false);
   }
-  if (!open) return <div className="my-night"><blockquote>{start ?? text}</blockquote><button type="button" className="quiet" onClick={() => setOpen(true)}>Change my answer</button></div>;
+  if (!open) return <div className="my-night"><AnswerCard question={question} text={start ?? text} /><button type="button" className="quiet" onClick={() => setOpen(true)}>Change my answer</button></div>;
   return (
     <form onSubmit={(e) => { e.preventDefault(); save(); }}>
-      <div><textarea rows={3} maxLength={max} aria-label="Your answer" placeholder="Your answer" value={text} onChange={(e) => setText(e.target.value)} /><p className="hint">{max - text.length} letters left</p></div>
+      <div className="bubble answer ask"><h2 id="ask">{question}</h2><textarea rows={3} maxLength={max} aria-labelledby="ask" placeholder="Your answer" value={text} onChange={(e) => setText(e.target.value)} /><p>{max - text.length} letters left</p></div>
       <ErrorNote>{error}</ErrorNote>
-      <button className="main" disabled={busy || text.trim().length < 2}>{start ? "Save" : "Answer and see others"}</button>
+      <button className="main" disabled={busy || text.trim().length < 2}>{start ? "Save" : "Save my answer"}</button>
     </form>
   );
 }

@@ -9,6 +9,9 @@ export const planDay = (day: string) => plan.format(new Date(`${day}T00:00Z`)).r
 export const planTime = (time: string) => { const h = Number(time.slice(0, 2)); return `${h % 12 || 12}${time.slice(2)} ${h < 12 ? "am" : "pm"}`; };
 
 export const timeOf = (at: string) => clock.format(new Date(at)).replace(/\s/g, " ").toLowerCase();
+/** With the year, for cards that are kept for a long time: "26 December 2026". */
+const full = new Intl.DateTimeFormat("en-GB", { ...zone, day: "numeric", month: "long", year: "numeric" });
+export const dateOf = (at: string) => full.format(new Date(at));
 export function dayOf(at: string) {
   const day = date.format(new Date(at));
   return day === date.format(new Date()) ? "Today" : day === date.format(new Date(Date.now() - 864e5)) ? "Yesterday" : day;
