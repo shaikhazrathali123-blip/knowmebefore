@@ -5,7 +5,7 @@ import { hasContact } from "./content";
 import { matches, type Match } from "./db";
 import { tell } from "./live";
 import { notify } from "./push";
-import { DATE_TIMES, dateDays, momentOf, thisWeek } from "./week";
+import { DATE_TIMES, dateDays, dayAt, isOver, momentOf } from "./dates";
 
 export const PLACE_MAX = 80;
 /** A date two people plan to go on, as one of them sees it. */
@@ -13,7 +13,7 @@ export type Plan = { id: string; mine: boolean; day: string; time: string; place
 
 export function planOf(m: Match, me: ObjectId): Plan | undefined {
   const p = m.date;
-  return p && p.day >= thisWeek() ? { id: String(p.id), mine: p.by.equals(me), day: p.day, time: p.time, place: p.place, agreed: Boolean(p.agreed) } : undefined;
+  return p && !isOver(p.day) ? { id: String(p.id), mine: p.by.equals(me), day: p.day, time: p.time, place: p.place, agreed: Boolean(p.agreed) } : undefined;
 }
 
 function changed(match: WithId<Match>, by: ObjectId, quiet = false) {
@@ -31,14 +31,14 @@ export async function suggest(me: ObjectId, chat: ObjectId | null, body: Record<
   if (place.length > PLACE_MAX) throw new Problem(`The place can have ${PLACE_MAX} letters at most.`);
   if (hasContact(place)) throw new Problem("Please leave out phone numbers, emails and links.");
   const { modifiedCount } = await (await matches()).updateOne(
-    { _id: match._id, $or: [{ "date.agreed": { $exists: false } }, { "date.day": { $lt: thisWeek() } }] },
+    { _id: match._id, $or: [{ "date.agreed": { $exists: false } }, { "date.day": { $lt: dayAt(Date.now()) } }] },
     { $set: { date: { id: new ObjectId(), by: me, day, time, place, at: new Date() } } },
   );
   if (!modifiedCount) throw new Problem("You already have a date planned. Cancel it first to change it.", 409);
   changed(match, me, Boolean(match.date?.by.equals(me) && !match.date.agreed)); // changing my own suggestion does not notify again
 }
 
-/** Says yes, or no. No also cancels a date both agreed on, and works for both people on every day. */
+/** Says yes, or no. No also cancels a date both agreed on, and works for both people. */
 export async function answer(me: ObjectId, chat: ObjectId | null, id: ObjectId | null, yes: boolean) {
   const { match } = await needChat(me, chat);
   const p = match.date;

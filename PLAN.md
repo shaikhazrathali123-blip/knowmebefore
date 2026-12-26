@@ -9,7 +9,7 @@ A dating app where nobody has to post a photo.
 
 **Everyone is checked as a real person, but nobody sees a face until both people want to.**
 
-**The app is open only on Thursday and Friday. People match and talk for two days, then go on a real date.**
+**The app is open all day, every day. People match, talk, then go on a real date.**
 
 People match on interests and answers. Many people, especially women, do not want their photos public. This app is for them.
 
@@ -21,18 +21,16 @@ The main risk is that an app without photos can feel empty. The answers on each 
 2. **Face scan.** Look at the camera, blink, turn the head. They get a "Real person" badge.
 3. **Make a profile.** First name or nickname, age, city, who they want to meet, 5 interests and 3 fun questions.
 4. **Get a card.** Their newest answer to the daily question is large, in the red speech bubble that points to their name. Until they answer one, their first profile answer is there. Their city, their profile answers and five interests are under it. There is no photo and no drawing.
-5. **Swipe.** Right to like, left to pass. Interests they share are in cherry red. The last swipe can be taken back.
+5. **Swipe.** Right to like, left to pass. Interests they share are in cherry red. The last swipe can be taken back. Tapping the red part likes with a reply: one line about what they said. It stays secret until both like each other.
 6. **Match.** If both like each other, both see the match. A like alone stays secret.
-7. **Chat.** The chat opens with the other person's answers in view, so the first message is never just "hi".
+7. **Chat.** Lines sent with a like are the first messages. The chat also opens with the other person's answers in view, so the first message is never just "hi".
 8. **Unlock more by talking** (see below).
 9. **Plan a date.** In the chat, one person suggests a day, a time and a public place. The other says yes or no.
 
-### Open on Thursday and Friday
+### Dates
 
-- Open from Thursday 12 am to Friday midnight, India time. The days are set in `src/lib/week.ts`.
-- On the other days people see a countdown, their matches and their date plans. Swiping and chat are closed.
-- Some things never close: the daily question, signing up, editing the card, answering or cancelling a date, block, report, taking a photo back and deleting the account.
-- A date can be from today up to Sunday. Both people can cancel it at any time.
+- A date can be from today up to two weeks ahead. The days and times are set in `src/lib/dates.ts`.
+- Both people can cancel it at any time. The day after the date, it is cleared and a new one can be planned.
 
 ### What unlocks in a chat
 
@@ -40,7 +38,7 @@ The main risk is that an app without photos can feel empty. The answers on each 
 |---|---|
 | They match | Text chat |
 | Both have sent 20 messages | Voice notes |
-| Both have written on 2 different days, such as Thursday and Friday | Reveal button |
+| Both have written on 2 different days | Reveal button |
 
 ### How Reveal works
 
@@ -54,7 +52,7 @@ The main risk is that an app without photos can feel empty. The answers on each 
 
 ### The daily question
 
-One question for everyone, every day of the week, for example "What would you do with a free Monday?". It changes at 9 pm. The answer goes on the red part of the person's card. On the open days, users who answered also see answers from people they may like.
+One question for everyone, every day, for example "What would you do with a free Monday?". It changes at 9 pm. The answer goes on the red part of the person's card. Users who answered also see answers from people they may like.
 
 - Every answered card is kept in the person's profile (Me). Only they can see the older ones. Others see the newest.
 
@@ -73,7 +71,7 @@ One question for everyone, every day of the week, for example "What would you do
 
 ## 3. Screens
 
-1. Welcome and sign in
+1. Welcome and sign in. Visitors can answer today's question before they join, and watch a short film. The answer stays on their device until they save it after signing up
 2. Age check and rules
 3. Face scan
 4. Interests and questions
@@ -85,7 +83,6 @@ One question for everyone, every day of the week, for example "What would you do
 10. Daily question, and all my answered cards
 11. Blocked people
 12. Admin: reports and bans
-13. Closed days: countdown, matches and dates
 
 ### Look and colours
 
@@ -161,7 +158,7 @@ The best fits come first in the swipe pile. These points are a starting guess, t
 | `pushes` | Phones and browsers that want notifications |
 | `limits` | How many likes and messages were sent today, under a scrambled name. Removed after two days |
 | `settings` | The app's notification keys, and the last night the question was sent |
-| `swipes` | Who liked or passed whom, and when |
+| `swipes` | Who liked or passed whom, when, and the line sent with a like |
 | `matches` | The two people, start date, the days they talked, and their date plan |
 | `messages` | Text for each match, and the answer it replies to. Voice notes point to `files` |
 | `reveals` | Who is ready in which chat. Two of these open both photos |

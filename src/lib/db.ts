@@ -36,8 +36,8 @@ export type User = {
 export type Session = { tokenHash: string; userId: ObjectId; expiresAt: Date };
 export type Answer = { userId: ObjectId; questionId: string; text: string; order: number; at: Date };
 
-/** One person swiped another. `like` is false for a pass. */
-export type Swipe = { from: ObjectId; to: ObjectId; like: boolean; at: Date };
+/** One person swiped another. `like` is false for a pass. `note` is the line they sent with a like, about the answer in `about`: secret until they match. */
+export type Swipe = { from: ObjectId; to: ObjectId; like: boolean; note?: string; about?: string; at: Date };
 /** Two people who like each other, with the smaller id first so a pair exists only once. */
 export type Match = {
   /** The date they plan to go on. `agreed` is set when the second person says yes. */

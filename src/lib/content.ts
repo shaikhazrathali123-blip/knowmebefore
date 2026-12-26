@@ -1,6 +1,8 @@
 export const PICKS = 5;
 export const ANSWERS = 3;
 export const ANSWER_MAX = 80;
+/** The line someone can send with a like. */
+export const NOTE_MAX = 200;
 
 /** `color` is the colour of its icon. Keep it deep enough for a white picture. */
 export const INTERESTS = [

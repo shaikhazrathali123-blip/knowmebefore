@@ -4,6 +4,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   turbopack: { root: import.meta.dirname },
+  async redirects() {
+    return [{ source: "/closed", destination: "/discover", permanent: false }]; // a page from before, still open on some phones
+  },
   async headers() {
     return [{
       source: "/:path*",

@@ -4,7 +4,6 @@ import { nightAnswers } from "@/lib/db";
 import { NIGHT_MAX, questionNow } from "@/lib/night";
 import { nightOf } from "@/lib/night-time";
 
-/** Works every day of the week. */
 export const POST = userRoute("/discover", async (u, body) => {
   const text = clean(body.text);
   if (text.length < 2) throw new Problem("Write your answer first.");

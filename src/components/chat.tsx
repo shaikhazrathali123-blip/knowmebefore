@@ -15,7 +15,6 @@ import { Safety } from "./safety";
 import { post } from "./send";
 import { ErrorNote } from "./ui";
 import { Recorder, VoiceNote } from "./voice";
-import { AtChange } from "./week";
 
 type Shown = Message & { state?: "sending" | "failed"; question?: string; blob?: Blob };
 type Page = { messages: Message[]; more: boolean; state: State };
@@ -28,7 +27,7 @@ function mix(old: Shown[], fresh: Message[]) {
   return [...[...kept.filter((m) => !m.state), ...fresh].sort((a, b) => (a.id < b.id ? -1 : 1)), ...kept.filter((m) => m.state)];
 }
 
-export function Chat({ id, person, start, madeUp, testing, closes }: { id: string; person: Person; start: Page; madeUp: boolean; testing: boolean; closes?: number }) {
+export function Chat({ id, person, start, madeUp, testing }: { id: string; person: Person; start: Page; madeUp: boolean; testing: boolean }) {
   const router = useRouter();
   const [list, setList] = useState<Shown[]>(start.messages);
   const [more, setMore] = useState(start.more);
@@ -107,7 +106,6 @@ export function Chat({ id, person, start, madeUp, testing, closes }: { id: strin
         <Safety who={person.id} name={person.name} onGone={() => router.replace("/matches")} />
       </header>
       {closed ? <span /> : <div className="bars"><DatePlan chat={id} name={person.name} state={state} onState={setState} /><Unlocks chat={id} name={person.name} state={state} onState={setState} testing={testing} /></div>}
-      <AtChange at={closes} />
       <div className="talk" ref={scroll} tabIndex={0} role="region" aria-label={`Chat with ${person.name}`}>
         <div>
           {more ? <button type="button" className="quiet" onClick={earlier}>Show earlier messages</button> : (

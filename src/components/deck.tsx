@@ -1,16 +1,17 @@
 "use client";
-import { IconArrowBackUp, IconHeartFilled, IconX } from "@tabler/icons-react";
+import { IconArrowBackUp, IconHeartFilled, IconMessageHeart, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Person } from "@/lib/people";
 import { interestById } from "@/lib/content";
 import { InterestIcon } from "./interest-icon";
 import { PersonCard } from "./person-card";
+import { ReplySheet } from "./reply-sheet";
 import { Safety } from "./safety";
 import { post } from "./send";
 import { ErrorNote } from "./ui";
 
-type Matched = Person & { chat: string };
+type Matched = Person & { chat: string; note?: string };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -18,6 +19,7 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
   const [people, setPeople] = useState(start);
   const [last, setLast] = useState<Person | null>(null);
   const [match, setMatch] = useState<Matched | null>(null);
+  const [reply, setReply] = useState(false);
   const [error, setError] = useState("");
   const card = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -26,6 +28,7 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
   const work = useRef<Promise<unknown>>(Promise.resolve()); // swipes are saved one after another, in order
   const ended = useRef(start.length === 0);
   const top = people[0];
+  const said = top?.daily ?? top?.quotes[0];
 
   const place = (dx: number, dy = 0) => {
     const el = card.current;
@@ -35,7 +38,7 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
     el.style.setProperty("--nope", String(Math.max(0, Math.min(1, -dx / 90))));
   };
 
-  async function go(like: boolean, from = 0) {
+  async function go(like: boolean, from = 0, note?: string) {
     if (!top || busy.current) return;
     busy.current = true;
     setError("");
@@ -52,7 +55,7 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
 
     work.current = work.current.then(async () => {
       try {
-        const { match } = await post<{ match: Matched | null }>("/api/swipe", { to: top.id, like });
+        const { match } = await post<{ match: Matched | null }>("/api/swipe", { to: top.id, like, note });
         if (match) { setLast(null); setMatch(match); }
       } catch (e) {
         setPeople((p) => (p.some((x) => x.id === top.id) ? p : [top, ...p])); // not saved, so the person comes back
@@ -108,6 +111,7 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
   const up = (e: PointerEvent) => {
     const d = drag.current;
     drag.current = null;
+    if (d && !d.on && e.type === "pointerup" && (e.target as Element).closest(".bubble")) return setReply(true); // a tap on the red part
     if (!d?.on) return;
     const fast = Math.abs(d.dx) / Math.max(1, e.timeStamp - d.t) > 0.55 && Math.abs(d.dx) > 40;
     if (e.type === "pointerup" && (Math.abs(d.dx) > 110 || fast)) return void go(d.dx > 0, d.dx);
@@ -132,12 +136,14 @@ export function Deck({ start, testing }: { start: Person[]; testing: boolean }) 
         <button type="button" className="round small" aria-label="Take back my last swipe" disabled={!last} onClick={undo}><IconArrowBackUp size={26} /></button>
         <button type="button" className="round no" aria-label="Nope" disabled={!top} onClick={() => go(false)}><IconX size={36} stroke={2.6} /></button>
         <button type="button" className="round yes" aria-label="Like" disabled={!top} onClick={() => go(true)}><IconHeartFilled size={36} /></button>
+        <button type="button" className="round small reply" aria-label="Like with a reply" disabled={!said} onClick={() => setReply(true)}><IconMessageHeart size={26} /></button>
       </div>
+      {reply && said && <ReplySheet key={`reply-${top.id}`} name={top.name} question={said.question} text={said.text} onSend={(note) => go(true, 0, note)} onClose={() => setReply(false)} />}
       {match && (
         <dialog ref={dialog} className="match" aria-labelledby="match" onClose={() => setMatch(null)}>
           <h2 id="match">It's a match!</h2>
           <p>You and {match.name} like each other.</p>
-          {(match.daily ?? match.quotes[0]) && <blockquote>{(match.daily ?? match.quotes[0]).text}</blockquote>}
+          {match.note ? <><p>{match.name} wrote to you:</p><blockquote>{match.note}</blockquote></> : (match.daily ?? match.quotes[0]) && <blockquote>{(match.daily ?? match.quotes[0]).text}</blockquote>}
           {match.shared.length > 0 && <><p>You both love</p><ul>{match.shared.map((i) => <li key={i}><InterestIcon id={i} plain />{interestById.get(i)!.label}</li>)}</ul></>}
           <Link className="main" href={`/chat/${match.chat}`}>Say hi</Link>
           <button type="button" className="light" onClick={() => dialog.current?.close()}>Keep swiping</button>

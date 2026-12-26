@@ -4,7 +4,7 @@ import { messages, reveals, type Match } from "./db";
 import { planOf, type Plan } from "./plan";
 
 export const VOICE_AFTER = 20; // messages from each person
-export const REVEAL_AFTER = 2; // different days on which both wrote: Thursday and Friday, before the date
+export const REVEAL_AFTER = 2; // different days on which both wrote
 
 /** What is open in a chat, as one person may know it. It never says whether the other person is ready to reveal. */
 export type State = {

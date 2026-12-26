@@ -5,6 +5,7 @@ import { testLoginOn } from "./auth";
 import { interestById, questionById, type InterestId } from "./content";
 import { answers, blocks, matches, swipes, users, type User } from "./db";
 import { Problem } from "./api";
+import { startWithNotes } from "./chat";
 import { giveBack, useOne } from "./limits";
 import { tell } from "./live";
 import { newestCards, type Daily } from "./night";
@@ -77,15 +78,17 @@ export async function needPerson(me: ObjectId, v: unknown) {
   return who;
 }
 
-/** Saves a swipe. Returns the other person when both like each other. */
-export async function swipe(u: WithId<User>, to: ObjectId, like: boolean): Promise<(Person & { chat: string }) | null | "gone"> {
+/** Saves a swipe, with the line sent with a like. Returns the other person, and their line, when both like each other. */
+export async function swipe(u: WithId<User>, to: ObjectId, like: boolean, note = ""): Promise<(Person & { chat: string; note?: string }) | null | "gone"> {
   const other = to.equals(u._id) ? null : await (await users()).findOne({ ...fits(u), _id: to });
   if (!other || (await blockedWith(u._id)).some((b) => b.equals(to))) return "gone";
   const col = await swipes();
   // A second swipe on the same person changes nothing.
   if (await col.findOne({ from: u._id, to })) return null;
+  const [them] = await toPeople([other], u);
+  const about = (them.daily ?? them.quotes[0])?.text;
   if (like) await useOne(u, "like");
-  const { upsertedCount } = await col.updateOne({ from: u._id, to }, { $setOnInsert: { from: u._id, to, like, at: new Date() } }, { upsert: true });
+  const { upsertedCount } = await col.updateOne({ from: u._id, to }, { $setOnInsert: { from: u._id, to, like, ...(like && note ? { note, about } : {}), at: new Date() } }, { upsert: true });
   if (!upsertedCount && like) await giveBack(u, "like"); // the same swipe came twice at once
   if (!upsertedCount || !like) return null;
   // My like is saved before this look, so when two people swipe at the same moment at least one of them sees the match.
@@ -94,6 +97,7 @@ export async function swipe(u: WithId<User>, to: ObjectId, like: boolean): Promi
   const both = pair(u._id, to);
   const made = await (await matches()).findOneAndUpdate({ people: both }, { $setOnInsert: { people: both, at: new Date() } }, { upsert: true, returnDocument: "after" });
   const chat = String(made!._id);
+  const notes = await startWithNotes(made!); // before anyone is told, so the chat opens with them
   if (made) for (const p of both) { tell(p, { type: "match", chat }); if (!p.equals(u._id)) notify(p, "match", chat); }
-  return { ...(await toPeople([other], u))[0], chat };
+  return { ...them, chat, note: notes.find((s) => s.from.equals(to))?.note };
 }

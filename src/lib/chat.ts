@@ -2,7 +2,7 @@ import { MongoServerError, ObjectId, type Filter, type WithId } from "mongodb";
 import { Problem } from "./api";
 import { testLoginOn } from "./auth";
 import { questionById } from "./content";
-import { answers, blocks, files, matches, messages, reveals, users, type ChatMessage, type Match, type User } from "./db";
+import { answers, blocks, files, matches, messages, reveals, swipes, users, type ChatMessage, type Match, type User } from "./db";
 import { today } from "./age";
 import { dropFiles, saveFile } from "./files";
 import { giveBack, useOne } from "./limits";
@@ -105,6 +105,20 @@ export async function sendMessage(from: ObjectId, id: ObjectId | null, { text, k
   for (const p of [from, other]) tell(p, { type: "message", chat: String(match._id), message: show(message, p) });
   notify(other, "message", String(match._id));
   return show(message, from);
+}
+
+/** Puts the lines two people sent with their likes into their new chat, the first like first. Doing it twice changes nothing. */
+export async function startWithNotes(match: WithId<Match>) {
+  const [a, b] = match.people;
+  const notes = await (await swipes()).find({ $or: [{ from: a, to: b }, { from: b, to: a }], like: true, note: { $exists: true } }).sort({ at: 1 }).toArray();
+  const now = Date.now();
+  for (const [i, s] of notes.entries()) {
+    const at = new Date(now + i), what = { chat: match._id, from: s.from, key: "sent-with-like" };
+    const { upsertedCount } = await (await messages()).updateOne(what, { $setOnInsert: { ...what, text: s.note!, ...(s.about ? { about: s.about } : {}), at } }, { upsert: true })
+      .catch((e) => { if (e instanceof MongoServerError && e.code === 11000) return { upsertedCount: 0 }; throw e; }); // both swiped at the same moment
+    if (upsertedCount) await (await matches()).updateOne({ _id: match._id, $or: [{ last: { $exists: false } }, { "last.at": { $lte: at } }] }, { $set: { last: { from: s.from, text: s.note!.slice(0, 120), at } } });
+  }
+  return notes;
 }
 
 const REPLIES = ["Haha, I did not expect that. Tell me more.", "Same here, honestly. What got you into it?", "Okay, now I am curious. What is the story behind that?", "I would argue with you, but over chai.", "That made me smile. What are you doing this weekend?"];

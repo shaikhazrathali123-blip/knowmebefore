@@ -1,5 +1,5 @@
 import type { WithId } from "mongodb";
-import { currentUser, mayOpen, siteOpen, stepOf, type Step } from "./auth";
+import { currentUser, mayOpen, stepOf, type Step } from "./auth";
 import type { User } from "./db";
 
 /** A problem the person can fix. Its message is shown on the screen as it is. */
@@ -45,22 +45,11 @@ async function needUser(step: Step) {
   return u;
 }
 
-async function openUser() {
-  const u = await needUser("/discover");
-  if (!(await siteOpen())) throw new Problem("We are closed now. Come back on Thursday or Friday.", 423);
-  return u;
-}
-
-/** For everything that works only on the open days. Safety, dates and the profile use `userRoute` and never close. */
-export function openRoute(fn: (user: WithId<User>, body: Body) => Promise<unknown>) {
-  return route(async (body) => fn(await openUser(), body));
-}
-
 /** For a voice note or photo: the file is the whole body, the rest is in the address. `read` stops at `max` bytes. */
 export function fileRoute(max: number, fn: (user: WithId<User>, query: URLSearchParams, read: () => Promise<Buffer>) => Promise<unknown>) {
   return safely(async (req) => {
     if (!/^(audio|image)\//.test(req.headers.get("content-type") ?? "")) throw new Problem("Send a file.", 415);
-    return fn(await openUser(), new URL(req.url).searchParams, async () => {
+    return fn(await needUser("/discover"), new URL(req.url).searchParams, async () => {
       const parts: Uint8Array[] = [];
       let size = 0;
       const line = req.body?.getReader();
@@ -74,7 +63,7 @@ export function fileRoute(max: number, fn: (user: WithId<User>, query: URLSearch
   });
 }
 
-/** Same, for a signed-in person who has finished every step before `step`. */
+/** For JSON from a signed-in person who has finished every step before `step`. */
 export function userRoute(step: Step, fn: (user: WithId<User>, body: Body) => Promise<unknown>) {
   return route(async (body) => fn(await needUser(step), body));
 }

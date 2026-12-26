@@ -11,13 +11,12 @@ npm run dev
 Then open http://localhost:3200. It starts its own MongoDB (port 27018, data in `.data/db`), so nothing else is needed.
 Use **Test account** on the first page: type any name to make a person. The same name opens the same person again.
 24 made-up people are there to swipe. About half of them like you back, so you can see a match. They also answer in chat by themselves.
-In a chat, tap the row under the name and choose **Open both now** to try voice notes and Reveal without waiting two days.
+In a chat, tap the row under the name and choose **Open both now** to try voice notes and Reveal without waiting for the second day.
 To chat between two people, open one test account here and another in a private window.
 They are only in the database on this computer, never in Atlas, and a real build hides them.
 Open **Question** for the daily question. Your answer goes on the red part of your card, and every answered card is kept in **Me**. A few made-up people have already answered it.
 Name a test account `admin` to open the reports page at http://localhost:3200/admin.
 To try notifications, turn on **The 9 pm question** in **Me** and press **Send me one now**.
-On this computer the app is open every day. Press **See the closed days** on the first page or in **Me** to see what people see from Saturday to Wednesday.
 Test accounts have no password and exist only with `npm run dev`, never in a real build.
 
 ## Turn on Google sign in and MongoDB Atlas
@@ -35,7 +34,7 @@ npm run check
 ```
 
 It stops by itself when `.env.local` points at a real database.
-It checks the open days, date plans, daily limits, sign-up, swiping, matching, chat, voice, Reveal, block, report, 9 pm question, notification and admin rules with its own test accounts and removes them after. It is for the database on this computer, not Atlas.
+It checks date plans, daily limits, sign-up, swiping, matching, chat, voice, Reveal, block, report, 9 pm question, notification and admin rules with its own test accounts and removes them after. It is for the database on this computer, not Atlas.
 
 ## Put it online
 
@@ -60,13 +59,18 @@ The scan runs on the person's device. The free version keeps out simple fakes, n
 | `src/lib/content.ts` | Interests (with their icon colours) and questions: change the lists here |
 | `src/components/interest-icon.tsx` | The icon for each interest |
 | `src/components/person-card.tsx` | The card people swipe |
+| `src/components/reply-sheet.tsx` | Liking with a reply: one line about what someone said |
+| `src/components/first-answer.tsx` | The card visitors write on before they join |
+| `video/film.html` | The launch film. `node scripts/make-video.mjs` makes the videos in `public` from it (needs Chrome and ffmpeg) |
+| `video/music.mjs` | The music of the film |
+| `scripts/make-voice.py` | Records the film's voice with Kokoro. Then `node scripts/make-video.mjs sound` puts it on both films |
 | `src/components/deck.tsx` | Swiping, take back and the match box |
 | `src/lib/chat.ts` | Chat, block and the rules for who may read what |
 | `src/lib/unlock.ts` | When voice notes and Reveal open: change the numbers here and in `src/components/reveal.tsx` |
 | `src/lib/reveal.ts` | How both photos open together |
 | `src/lib/live.ts` | Sends new messages to open screens at once |
 | `src/components/chat.tsx` | The chat screen |
-| `src/lib/week.ts` | The open days: change them here |
+| `src/lib/dates.ts` | The days and times people can choose for a date |
 | `src/lib/limits.ts` | Daily limits on likes and messages: change the numbers here |
 | `src/lib/plan.ts` | Date plans |
 | `src/lib/night.ts` | The daily questions: change the list here. Also the answered cards |

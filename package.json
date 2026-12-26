@@ -11,7 +11,7 @@
     "build": "node scripts/face-files.mjs && next build",
     "start": "next start",
     "db": "node scripts/start-db.mjs",
-    "check": "node scripts/check-local.mjs && node scripts/check-face.mjs && node scripts/check.mjs && node scripts/check-swipe.mjs && node scripts/check-chat.mjs && node scripts/check-unlock.mjs && node scripts/check-night.mjs && node --no-warnings scripts/check-timer.mjs && node --no-warnings scripts/check-week.mjs && node scripts/check-limits.mjs",
+    "check": "node scripts/check-local.mjs && node scripts/check-face.mjs && node scripts/check.mjs && node scripts/check-swipe.mjs && node scripts/check-chat.mjs && node scripts/check-unlock.mjs && node scripts/check-night.mjs && node --no-warnings scripts/check-timer.mjs && node --no-warnings scripts/check-dates.mjs && node scripts/check-limits.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

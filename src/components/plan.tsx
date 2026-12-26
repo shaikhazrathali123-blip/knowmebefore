@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { Plan } from "@/lib/plan";
 import { planDay, planTime } from "@/lib/time";
 import type { State } from "@/lib/unlock";
-import { DATE_TIMES, dateDays, momentOf } from "@/lib/week";
+import { DATE_TIMES, dateDays, momentOf } from "@/lib/dates";
 import { post } from "./send";
 import { ErrorNote } from "./ui";
 
@@ -78,7 +78,7 @@ export function DatePlan({ chat, name, state, onState }: { chat: string; name: s
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); save(); }}>
               <h2 id="date">Meet {name}</h2>
-              <fieldset><legend>Day</legend><div className="chips">{days.map((d) => <label key={d} className="chip"><input type="radio" name="day" checked={day === d} onChange={() => setDay(d)} />{planDay(d)}</label>)}</div></fieldset>
+              <label className="field">Day<select value={day} onChange={(e) => setDay(e.target.value)}>{days.map((d) => <option key={d} value={d}>{planDay(d)}</option>)}</select></label>
               <label className="field">Time<select value={time} onChange={(e) => setTime(e.target.value)}>{DATE_TIMES.map((t) => <option key={t} value={t}>{planTime(t)}</option>)}</select></label>
               <label className="field">Place<input value={place} maxLength={PLACE_MAX} placeholder="For example: a busy cafe" onChange={(e) => setPlace(e.target.value)} /></label>
               <ErrorNote>{error}</ErrorNote>

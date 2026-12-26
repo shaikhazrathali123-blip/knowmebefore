@@ -6,7 +6,6 @@ import { hangUp } from "./live";
 import { pushes, sessions, users, type User } from "./db";
 import { today } from "./age";
 import { PICKS } from "./content";
-import { isOpenAt } from "./week";
 
 const COOKIE = "kmf_session";
 const DAYS = 30;
@@ -83,15 +82,5 @@ export async function pageUser(step: Step) {
   if (!u) redirect("/");
   if (!mayOpen(u, step)) redirect(stepOf(u));
   if ((step === "/start/age" && u.dob) || (step === "/start/face" && u.face)) redirect(stepOf(u)); // done once
-  return u;
-}
-
-/** Thursday and Friday. On this computer it is always open, unless the testing button asks for the closed days. */
-export const siteOpen = async () => (testLoginOn() ? (await cookies()).get("kmf_day")?.value !== "closed" : isOpenAt());
-
-/** For pages that work only on the open days. */
-export async function openPage() {
-  const u = await pageUser("/discover");
-  if (!(await siteOpen())) redirect("/closed");
   return u;
 }

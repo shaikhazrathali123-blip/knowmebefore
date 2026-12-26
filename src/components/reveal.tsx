@@ -62,7 +62,7 @@ export function Unlocks({ chat, name, state, onState, testing }: { chat: string;
             <>
               <h2 id="reveal">Talk first, then unlock</h2>
               <p><b>Voice notes</b> {voice.open ? "are open." : `open when you have both sent ${VOICE} messages. You: ${Math.min(voice.mine, VOICE)}. ${name}: ${Math.min(voice.theirs, VOICE)}.`}</p>
-              <p><b>Reveal</b> opens when you have both written on {DAYS} different days, such as Thursday and Friday. So far: {reveal.days}. Then you can show each other a photo, but only if you both want to.</p>
+              <p><b>Reveal</b> opens when you have both written on {DAYS} different days. So far: {reveal.days}. Then you can show each other a photo, but only if you both want to.</p>
             </>
           ) : open ? (
             <>

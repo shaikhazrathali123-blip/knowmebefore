@@ -52,17 +52,33 @@ r = await ravi.call("/api/swipe", { to: ashaId, like: true }); ok("both like eac
 r = await ravi.call("/api/swipe/undo", { to: ashaId }); ok("a match cannot be undone by taking back the swipe", r.status === 409, r);
 ok("both see the match", (await asha.call("/matches", null, "GET")).text.includes("Ravi") && (await ravi.call("/matches", null, "GET")).text.includes("Asha"));
 
+// A like with a reply.
+const [nia, om] = await Promise.all([person("Nia", "woman", ["man"], 71, [79, 79]), person("Om", "man", ["woman"], 79, [71, 71])]);
+const [omId, niaId] = [(await nia.find("Om")).id, (await om.find("Nia")).id];
+r = await Promise.all([{ note: "Call 98765 43210" }, { note: "a".repeat(201) }].map((x) => nia.call("/api/swipe", { to: omId, like: true, ...x })));
+ok("a reply with a number, or too long, is refused and nothing is saved", r.every((x) => x.status === 400) && Boolean(await nia.find("Om")), r);
+r = await nia.call("/api/swipe", { to: omId, like: true, note: "Which song is One?" });
+const before = JSON.stringify([await om.deck(), (await om.call("/matches", null, "GET")).text, (await om.call("/discover", null, "GET")).text]);
+ok("a reply stays secret until both like each other", r.status === 200 && !r.match && !before.includes("Which song"), r);
+r = await om.call("/api/swipe", { to: niaId, like: true, note: "Rain or sun?" }); ok("at the match you see their reply", r.match?.note === "Which song is One?", r);
+const list = (await om.call("/api/chat/messages", { chat: r.match.chat })).messages;
+ok("the chat opens with both replies, in order, each about the answer", list?.map((m) => [m.mine, m.text, m.about].join()).join("|") === "false,Which song is One?,One|true,Rain or sun?,One", list);
+ok("the match list shows the newest one", (await nia.call("/matches", null, "GET")).text.includes("Rain or sun?"));
+
 // Two people swiping at the same moment must still match, once.
 const [lee, mia] = await Promise.all([person("Lee", "man", ["woman"], 72, [76, 78]), person("Mia", "woman", ["man"], 77, [71, 73])]);
 const [miaId, leeId] = [(await lee.find("Mia")).id, (await mia.find("Lee")).id];
-const both = await Promise.all([lee.call("/api/swipe", { to: miaId, like: true }), mia.call("/api/swipe", { to: leeId, like: true })]);
+const both = await Promise.all([lee.call("/api/swipe", { to: miaId, like: true, note: "From Lee" }), mia.call("/api/swipe", { to: leeId, like: true, note: "From Mia" })]);
 ok("liking at the same moment still makes a match", both.some((b) => b.match) && (await lee.call("/matches", null, "GET")).text.includes("Mia"), both);
+
+const texts = (await lee.call("/api/chat/messages", { chat: both.find((b) => b.match).match.chat })).messages.map((m) => m.text);
+ok("then each reply is in the chat once", texts.sort().join() === "From Lee,From Mia", texts);
 
 r = await young.call("/api/test-again", {}); ok("test people can be brought back", r.status === 200, r);
 const demo = await young.deck(); ok("there are made-up people to swipe", !demo.length || demo.every((p) => p.quotes.length === 3), demo.length);
 await ravi.call("/api/me", { confirm: true }, "DELETE");
 ok("a deleted person leaves your matches", !(await asha.call("/matches", null, "GET")).text.includes("Ravi"));
-await Promise.all([asha, sam, lila, young, lee, mia].map((p) => p.call("/api/me", { confirm: true }, "DELETE")));
+await Promise.all([asha, sam, lila, young, lee, mia, nia, om].map((p) => p.call("/api/me", { confirm: true }, "DELETE")));
 
 console.log(failed ? `\n${failed} failed` : "\nSwiping checks passed");
 process.exitCode = failed ? 1 : 0;

@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- The launch film. `seek(seconds)` draws one moment, so scripts/make-video.mjs can save every frame.
+     Open it in a browser to watch it without sound. Add ?tall for the phone version. -->
+<html lang="en"><meta charset="utf-8"><title>Know Me First: the film</title>
+<style>
+@font-face { font-family: Urbanist; src: url(urbanist.woff2); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html { background: #2b1416; }
+body { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fff8ec; color: #2b1416; font: 600 34px/1.3 Urbanist, sans-serif; -webkit-font-smoothing: antialiased; }
+body.tall { width: 1080px; height: 1920px; }
+body > * { position: absolute; }
+.glow { width: 1500px; height: 1500px; border-radius: 50%; }
+#g1 { background: radial-gradient(#ffd9c9 0, #ffd9c900 68%); } #g2 { background: radial-gradient(#ffe6bf 0, #ffe6bf00 68%); }
+.cap { left: 0; top: 0; width: 100%; text-align: center; font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
+.cap span { display: inline-block; white-space: pre; }
+.cap.white { color: #fff; } .cap .hot { color: #d2042d; }
+.obj { left: 50%; top: 50%; }
+.red { color: #fff; background: radial-gradient(130% 100% at 0 0, #ff7a6b, #ff7a6b00 60%), linear-gradient(160deg, #e3244a, #c9042c 55%, #a30323); box-shadow: inset 0 2px 0 #ffffff73; }
+#card { width: 640px; height: 930px; margin: -465px 0 0 -320px; }
+#body { position: absolute; inset: 0; border-radius: 52px; background: linear-gradient(170deg, #fff 40%, #fff4ec); box-shadow: 0 0 0 2px #f3e0d0, 0 60px 90px -50px #7d032580; }
+#bub { position: absolute; left: 24px; top: 24px; width: 592px; height: 500px; padding: 44px; border-radius: 38px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+#bub::after { content: ""; position: absolute; left: 56px; top: calc(100% - 2px); width: 52px; height: 34px; background: #c0042a; clip-path: polygon(0 0, 100% 0, 12% 100%); }
+#bub p { font-size: 31px; line-height: 1.25; } #bub b { font-weight: 800; font-size: 66px; line-height: 1.05; letter-spacing: -.03em; min-height: 208px; }
+.caret { display: inline-block; width: 5px; height: .85em; margin-left: 6px; border-radius: 3px; background: currentColor; vertical-align: -.08em; }
+.row { position: absolute; left: 48px; }
+#name { top: 566px; font-size: 56px; font-weight: 800; letter-spacing: -.02em; } #city { top: 642px; color: #7a5c58; font-size: 29px; } #city i { color: #2f7d4f; font-style: normal; margin-left: 18px; }
+#more { top: 700px; font-size: 26px; line-height: 1.3; color: #7a5c58; } #more b { display: block; font-size: 32px; color: #2b1416; }
+#tags { top: 812px; display: flex; gap: 12px; } #tags span { padding: 10px 22px; border-radius: 20px; font-size: 27px; background: #d2042d; color: #fff; } #tags span:last-child { background: #f8eadb; color: #2b1416; }
+#say { width: 700px; height: 206px; margin: -103px 0 0 -350px; padding: 0 44px; border-radius: 52px 52px 14px 52px; background: #fff; font-size: 50px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; display: flex; align-items: center; box-shadow: 0 0 0 2px #f3e0d0, 0 40px 60px -30px #7d032566; }
+#heart { width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #ff6d6d, #d2042d 60%, #a30323); box-shadow: inset 0 2px 0 #ffffff80, 0 26px 50px -16px #d2042dbf; }
+#heart svg { width: 92px; }
+#flood { inset: 0; background: radial-gradient(circle at 20% 0, #ff8f78, #ff8f7800 55%), linear-gradient(160deg, #e3244a, #b80328 60%, #8d0327); }
+.mini { width: 470px; height: 300px; margin: -150px 0 0 -235px; padding: 36px; border-radius: 44px; background: #fffdf8; color: #2b1416; display: flex; flex-direction: column; justify-content: center; gap: 12px; box-shadow: 0 50px 80px -30px #3a0420b3; }
+.mini small { font-size: 26px; font-weight: 700; color: #d2042d; } .mini b { font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; }
+#phone { width: 560px; height: 960px; margin: -480px 0 0 -280px; border-radius: 84px; background: #fffdf8; box-shadow: 0 0 0 3px #fff, 0 0 0 16px #f3dccd, 0 0 0 18px #e7c9b8, 0 80px 110px -50px #7d032599; overflow: hidden; }
+#phone header { height: 128px; padding-top: 48px; text-align: center; font-weight: 800; font-size: 36px; border-bottom: 2px solid #f3e4d6; }
+.msg { position: absolute; max-width: 420px; padding: 20px 28px; border-radius: 36px; font-size: 31px; line-height: 1.25; }
+.them { left: 28px; background: #f8eadb; border-bottom-left-radius: 10px; transform-origin: 0 100%; } .me { right: 28px; color: #fff; background: linear-gradient(180deg, #df1f44, #c4042b); border-bottom-right-radius: 10px; transform-origin: 100% 100%; }
+.msg q { display: block; quotes: none; margin-bottom: 10px; padding: 10px 16px; border-radius: 16px; font-size: 25px; background: #ffffff33; }
+.wave { display: flex; align-items: center; gap: 7px; height: 70px; } .wave i { width: 8px; border-radius: 4px; background: #d2042d; } .wave em { font-style: normal; font-weight: 700; font-size: 27px; margin-left: 14px; }
+.photo { width: 420px; height: 540px; margin: -270px 0 0 -210px; border-radius: 60px; overflow: hidden; box-shadow: 0 60px 90px -50px #7d032580; }
+.photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.veil { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(170deg, #fff, #ffdccf); box-shadow: inset 0 0 0 3px #f1cfbf; border-radius: 60px; } .veil svg { position: static; width: 110px; height: 110px; }
+.yes { width: 240px; height: 88px; margin: -44px 0 0 -120px; border-radius: 44px; display: grid; place-items: center; font-weight: 800; font-size: 38px; }
+#date { width: 760px; height: 380px; margin: -190px 0 0 -380px; padding: 56px 60px; border-radius: 60px; } #date small { font-size: 34px; font-weight: 700; } #date b { display: block; margin: 14px 0 10px; font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: -.035em; } #date p { font-size: 40px; }
+#icon { width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 42px; box-shadow: 0 30px 50px -24px #d2042d99; }
+#brand { left: 0; width: 100%; text-align: center; font-weight: 700; font-size: 40px; color: #7a5c58; }
+</style>
+<body>
+<div class="glow" id="g1"></div><div class="glow" id="g2"></div>
+<div class="obj" id="card"><div id="body"></div><div id="bub" class="red"><p>What is the best money you ever spent under 500 rupees?</p><b></b></div>
+  <div class="row" id="name">Arjun, 28</div><div class="row" id="city">Pune <i>&#10003; Real person</i></div><div class="row" id="more">A small thing that makes your day?<b>The last seat on the bus</b></div><div class="row" id="tags"><span>Chai</span><span>Books</span><span>Mountains</span></div></div>
+<div class="obj" id="say"><span></span></div>
+<div id="flood"></div>
+<div class="obj" id="heart"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C5 15.500 2 12.300 2 8.500 2 5.400 4.400 3 7.500 3c1.800 0 3.500.900 4.500 2.300C13 3.900 14.700 3 16.500 3 19.600 3 22 5.400 22 8.500c0 3.800-3 7-10 12.500z"/></svg></div>
+<div class="obj mini" id="m1"><small>Arjun</small><b>Two tickets to a play in the rain</b></div><div class="obj mini" id="m2"><small>Asha</small><b>Which play was it? I need to know.</b></div>
+<div class="obj" id="phone"><header>Arjun</header>
+  <div class="msg me" style="top:150px"><q>Two tickets to a play in the rain</q>Which play was it? I need to know.</div>
+  <div class="msg them" style="top:402px">A comedy. Nobody laughed. Best night ever.</div>
+  <div class="msg me" style="top:544px">Okay, I need the full story.</div>
+  <div class="msg them" id="voice" style="top:646px"><div class="wave"></div></div>
+  <div class="msg me" style="top:782px">Your laugh. Wow.</div></div>
+<div class="obj photo" id="p1"><svg viewBox="0 0 42 54"><rect width="42" height="54" fill="#ffc9b3"/><circle cx="33" cy="11" r="9" fill="#ffe3b8"/><path d="M3 54c0-12 8-17 18-17s18 5 18 17z" fill="#d2042d"/><rect x="17" y="29" width="8" height="11" rx="4" fill="#a8623f"/><path d="M11 21c0-9 4-13 10-13s10 4 10 13c0 9-2 17-3 19H14c-1-2-3-10-3-19z" fill="#33191a"/><ellipse cx="21" cy="23" rx="7.500" ry="9" fill="#c07a54"/><path d="M13.200 21c2-6 5-7.500 8-7.500s6 1.500 7.800 7.500c-3-1-5-3-6-5-1.500 2.500-5 4.500-9.800 5z" fill="#33191a"/><path d="M17.800 26.500c1.600 2.200 4.800 2.200 6.400 0" stroke="#5a2a1c" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M16.700 22.400c.6-.7 1.600-.7 2.200 0M23.100 22.400c.6-.7 1.600-.7 2.200 0" stroke="#33191a" stroke-width=".8" fill="none" stroke-linecap="round"/></svg><div class="veil"></div></div>
+<div class="obj photo" id="p2"><svg viewBox="0 0 42 54"><rect width="42" height="54" fill="#ffe0ad"/><circle cx="9" cy="12" r="8" fill="#ffc7a8"/><path d="M2 54c0-12 8-17 19-17s19 5 19 17z" fill="#2f6b62"/><rect x="17" y="29" width="8" height="11" rx="4" fill="#955334"/><path d="M12.500 14h17v11h-17z" fill="#2b1416"/><circle cx="12.900" cy="23" r="1.900" fill="#a5613e"/><circle cx="29.100" cy="23" r="1.900" fill="#a5613e"/><ellipse cx="21" cy="22.500" rx="8.300" ry="9.800" fill="#ae6a45"/><path d="M12.500 21c-1.500-9 3-13.500 9-13.500S31 12 29.500 21c-.8-3-2-5-3.500-6-3 1.200-7 1.200-10 0-1.500 1-2.700 3-3.500 6z" fill="#2b1416"/><path d="M13.500 25c.5 6 4 8.500 7.500 8.500s7-2.500 7.500-8.500c-1 2-3 2.600-4 2.300-2-.8-5-.8-7 0-1 .3-3-.3-4-2.300z" fill="#2b1416"/><path d="M18.200 28.500c1.500 1.600 4.100 1.600 5.600 0" stroke="#ffe9e0" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M16.600 21.800c.6-.7 1.600-.7 2.200 0M23.200 21.800c.6-.7 1.600-.7 2.200 0" stroke="#2b1416" stroke-width=".8" fill="none" stroke-linecap="round"/></svg><div class="veil"></div></div>
+<div class="obj yes" id="y1">Yes</div><div class="obj yes" id="y2">Yes</div>
+<div class="obj red" id="date"><small>It's a date</small><b>Tomorrow, 5 pm</b><p>A busy cafe</p></div>
+<img class="obj" id="icon" src="../public/icon-512.png" alt=""><div id="brand">Open all day, every day</div>
+<script>
+const tall = location.search.includes("tall");
+document.body.classList.toggle("tall", tall);
+const W = tall ? 1080 : 1920, H = tall ? 1920 : 1080, $ = (id) => document.getElementById(id);
+const LENGTH = 36;
+// Every scene starts on a bar of the music: 2.4 seconds.
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const p = (t, a, d) => clamp((t - a) / d);
+const out = (x) => 1 - (1 - x) ** 4, io = (x) => (x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
+const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.500 * x) * Math.cos(9 * x) * (1 - x * .2));
+const mix = (a, b, k) => a + (b - a) * k;
+const put = (el, { x = 0, y = 0, s = 1, r = 0, o = 1, blur = 0 }) => { el.style.visibility = o <= .001 ? "hidden" : "visible"; el.style.opacity = o; el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`; el.style.filter = blur > .05 ? `blur(${blur}px)` : "none"; };
+
+// Big words: [text, in, out, size wide, size tall, y wide, y tall, extra]. *word* is red, | is a new line. x moves it sideways in the wide film.
+const CAPS = [
+  ["Most dating apps|start with a photo.", .15, 2.25, 150, 118, 0, 0],
+  ["We start with|a *sentence.*", 2.5, 4.6, 170, 150, 0, 0],
+  ["One question.|Every day.", 9.7, 11.9, 118, 112, 0, -700, { x: -430 }],
+  ["Like it?|*Say why.*", 12.1, 16.2, 130, 118, 0, -700, { x: -430 }],
+  ["It's a match.", 17, 19, 190, 160, -300, -480, { white: 1 }],
+  ["Talk first.", 19.5, 21.7, 140, 128, 0, -700, { x: -430 }],
+  ["Then *hear*|each other.", 21.9, 23.8, 130, 118, 0, -700, { x: -430 }],
+  ["Faces come *last.*", 24.1, 26.3, 140, 124, -385, -620],
+  ["Only when you|*both* say yes.", 26.5, 28.6, 112, 112, -385, -640],
+  ["Then meet *for real.*", 28.9, 31, 140, 106, -310, -420],
+  ["Know me first.|*See me later.*", 31.4, 99, 190, 150, 20, 0],
+].map(([text, a, b, wide, high, yw, yt, x = {}]) => {
+  const el = document.createElement("div"), size = tall ? high : wide, lines = text.split("|");
+  el.className = `cap ${x.white ? "white" : ""}`; el.style.fontSize = `${size}px`;
+  let hot = false;
+  for (const line of lines) { const d = document.createElement("div"); for (const w of line.split(" ")) { const s = document.createElement("span"); if (w.startsWith("*")) hot = true; s.className = hot ? "hot" : ""; s.textContent = w.replaceAll("*", "") + " "; if (w.endsWith("*")) hot = false; d.append(s); } el.append(d); }
+  $("brand").before(el);
+  return { el, a, b, words: [...el.querySelectorAll("span")], x: tall ? 0 : x.x ?? 0, y: H / 2 + (tall ? yt : yw) - (lines.length * size * 1.02) / 2 };
+});
+const ANSWER = "Two tickets to a play in the rain", REPLY = "Which play was it? I need to know.";
+const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="#d2042d" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+document.querySelectorAll(".veil").forEach((v) => { v.innerHTML = lock; });
+document.querySelector(".wave").innerHTML = Array.from({ length: 22 }, () => "<i></i>").join("") + "<em>0:07</em>";
+const type = (el, text, k, caret) => { el.innerHTML = text.slice(0, Math.round(text.length * k)) + (caret ? '<span class="caret"></span>' : ""); };
+
+window.seek = (t) => {
+  put($("g1"), { x: mix(-500, -200, t / LENGTH), y: -700 + 80 * Math.sin(t / 4) }); put($("g2"), { x: W - 900 - 120 * Math.sin(t / 5), y: H - 850 });
+  for (const c of CAPS) {
+    const on = t > c.a - .1 && t < c.b + .5;
+    c.el.style.visibility = on ? "visible" : "hidden";
+    if (!on) continue;
+    const gone = io(p(t, c.b, .4));
+    c.el.style.transform = `translate(${c.x}px, ${c.y - gone * 50}px) scale(${1 + .03 * p(t, c.a, 4)})`; c.el.style.opacity = 1 - gone; c.el.style.filter = gone > .01 ? `blur(${gone * 14}px)` : "none";
+    c.words.forEach((w, i) => { const k = out(p(t, c.a + i * .1, .75)); w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 60}px)`; w.style.filter = k < .99 ? `blur(${(1 - k) * 16}px)` : "none"; });
+  }
+  // The answer, then the card around it, then the swipe.
+  const cx = tall ? 0 : 430, cy = tall ? 190 : 0;
+  const born = spring(p(t, 4.8, 1)), form = io(p(t, 9.3, .95)), fly = p(t, 16.3, .55) ** 2, big = tall ? 1.6 : 1.62;
+  put($("card"), { x: mix(0, cx, form) + fly * 1500, y: mix(191 * big, cy, form) - fly * 60, s: mix(big, tall ? 1.18 : 1, form) * born * (1 + .015 * Math.sin(t)), r: mix(0, tall ? 0 : 2, form) + fly * 26, o: t < 4.8 || t > 16.9 ? 0 : 1 });
+  $("body").style.opacity = form;
+  const typing = p(t, 6.2, 2.1);
+  type(document.querySelector("#bub b"), ANSWER, typing, t < 9.2 && (typing < 1 || Math.floor(t * 2.500) % 2 === 0));
+  ["name", "city", "more", "tags"].forEach((id, i) => { const k = out(p(t, 10 + i * .13, .6)); put($(id), { y: (1 - k) * 40, o: k }); });
+  // The reply and the heart.
+  const say = spring(p(t, 12.6, .8)), press = p(t, 15.7, .25);
+  const sx = cx, sy = cy + (tall ? 372 : 315);
+  put($("say"), { x: sx + fly * 1500, y: sy + (1 - say) * 80, s: (tall ? 1.18 : 1) * (.7 + .3 * say), r: tall ? 0 : -1, o: t < 12.6 || t > 16.9 ? 0 : clamp(say * 2) });
+  type($("say").firstChild, REPLY, p(t, 13, 1.7), t < 14.9);
+  const hy = cy + (tall ? 530 : 430), hx = cx + (tall ? 300 : 270), hs = spring(p(t, 14.9, .7)), beat = 1 - .22 * Math.sin(press * Math.PI), away = p(t, 16.6, .3);
+  put($("heart"), { x: hx, y: hy, s: hs * beat * (1 + away * .8), o: t < 14.9 ? 0 : 1 - away });
+  // Red fills the screen from the heart, and leaves upwards.
+  const fill = io(p(t, 16.15, .75)), leave = io(p(t, 18.95, .65));
+  $("flood").style.visibility = fill > 0 && leave < 1 ? "visible" : "hidden";
+  $("flood").style.clipPath = leave > 0 ? `inset(0 0 ${leave * 100}% 0 round 0 0 ${leave * 300}px ${leave * 300}px)` : `circle(${fill * 2300}px at ${W / 2 + hx}px ${H / 2 + hy}px)`;
+  [["m1", -1], ["m2", 1]].forEach(([id, side], i) => { const k = spring(p(t, 17.1 + i * .12, .95)), up = leave * 900; put($(id), { x: side * mix(1300, tall ? 130 : 270, k), y: (tall ? side * 170 + 60 : side * 30 + 130) - up, r: side * mix(24, 5, k), s: tall ? 1.25 : 1.15, o: t < 17.1 || leave >= 1 ? 0 : 1 }); });
+  // The chat.
+  const ph = out(p(t, 19.2, .9)), bye = io(p(t, 23.65, .5));
+  put($("phone"), { x: tall ? 0 : 430, y: (tall ? 230 : 0) + (1 - ph) * 900 - bye * 160, s: (tall ? 1.28 : .98) * (1 - bye * .06), r: tall ? 0 : (1 - ph) * 8 + 2, o: t < 19.2 ? 0 : 1 - bye, blur: bye * 12 });
+  document.querySelectorAll("#phone .msg").forEach((m, i) => { const k = spring(p(t, [19.8, 20.4, 21, 21.9, 23.1][i], .6)); put(m, { s: .6 + .4 * k, o: clamp(k * 2) }); });
+  document.querySelectorAll(".wave i").forEach((b, i) => { const lit = p(t, 22.1, 1.3) * 22 > i; b.style.height = `${16 + 46 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .6 + (lit ? t * 7 : 0)))}px`; b.style.background = lit ? "#d2042d" : "#dcb9a8"; });
+  // Reveal: nothing until both say yes.
+  const open = io(p(t, 27.35, .8)), end = io(p(t, 28.45, .45));
+  [["p1", "y1", -1, 26.5], ["p2", "y2", 1, 26.95]].forEach(([id, yes, side, at], i) => {
+    const k = out(p(t, 24.5 + i * .15, .9)), x = side * (tall ? 235 : 260), y = tall ? 60 : 85;
+    put($(id), { x, y: y + (1 - k) * 260 - end * 80, s: (tall ? 1.05 : .98) * (1 + .03 * open), r: side * mix(3, 0, open), o: k * (1 - end), blur: end * 12 });
+    const v = $(id).querySelector(".veil"); v.style.clipPath = `inset(0 0 ${open * 100}% 0)`; v.style.visibility = open >= 1 ? "hidden" : "visible";
+    const yk = spring(p(t, at, .6)); put($(yes), { x, y: y + (tall ? 375 : 335) - end * 80, s: (.92 + .08 * yk) * (.6 + .4 * k), o: k * (1 - end) }); $(yes).style.background = t >= at ? "#2f7d4f" : "#fffdf8"; $(yes).style.color = t >= at ? "#fff" : "#c9b3a6"; $(yes).style.boxShadow = t >= at ? "0 20px 30px -16px #2f7d4f" : "0 0 0 3px #f3dccd";
+  });
+  const dk = spring(p(t, 29.1, .9)), db = io(p(t, 30.85, .4));
+  put($("date"), { y: (tall ? 40 : 90) + (1 - dk) * 300 - db * 80, s: (tall ? 1.15 : 1.2) * (.8 + .2 * dk), r: mix(-8, -2, dk), o: t < 29.1 ? 0 : clamp(dk * 2) * (1 - db), blur: db * 12 });
+  const ik = spring(p(t, 32.4, .9)); put($("icon"), { y: tall ? -300 : -290, s: .6 + .4 * ik, o: clamp(ik * 2) });
+  const bk = out(p(t, 33, .9)); put($("brand"), { y: H / 2 + (tall ? 215 : 265) + (1 - bk) * 40, o: bk });
+};
+if (!location.search.includes("still")) { const start = performance.now(); (function tick() { seek(((performance.now() - start) / 1000) % LENGTH); requestAnimationFrame(tick); })(); }
+</script></body></html>

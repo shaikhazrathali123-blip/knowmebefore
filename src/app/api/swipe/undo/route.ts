@@ -1,10 +1,10 @@
-import { Problem, openRoute } from "@/lib/api";
+import { Problem, userRoute } from "@/lib/api";
 import { matches, swipes } from "@/lib/db";
 import { giveBack } from "@/lib/limits";
 import { pair, toId } from "@/lib/people";
 
 /** Takes back the newest swipe, unless it already made a match. */
-export const POST = openRoute(async (u, body) => {
+export const POST = userRoute("/discover", async (u, body) => {
   const to = toId(body.to);
   const col = await swipes();
   const last = await col.findOne({ from: u._id }, { sort: { at: -1, _id: -1 } });
